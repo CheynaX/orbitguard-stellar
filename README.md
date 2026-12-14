@@ -52,26 +52,19 @@ anyone.
 
 ## Live on Stellar testnet
 
-- **Contract ID:** `CONTRACT_ID_PLACEHOLDER`
-  ([explorer](https://stellar.expert/explorer/testnet/contract/CONTRACT_ID_PLACEHOLDER))
-- **Owner:** `OWNER_PLACEHOLDER`
-- **Agent:** `AGENT_PLACEHOLDER`
-- **Merchant:** `MERCHANT_PLACEHOLDER`
+The contract WASM is uploaded on Stellar testnet
+([upload transaction](https://stellar.expert/explorer/testnet/tx/94ca2cf7347e8f99d6abb1802b8433332e5073677ab75d538b36c3124f50b5b3),
+WASM sha256 `2584f6e8bd7f32c0f14069c0d17aee535247bc1dc02d01c860c53cc4809d1e7d`).
+The demo below deploys a fresh instance and runs the full scenario —
+including the rejected drain attempts — in one command, printing explorer
+links for every transaction. A long-lived demo instance with its contract ID
+and transaction table will be pinned here during the submission period.
 
-| Action | Transaction |
-| --- | --- |
-| Deploy | TX_DEPLOY |
-| Init (limits 5 / 12 XLM) | TX_INIT |
-| Allowlist merchant | TX_ALLOW |
-| Deposit 100 XLM | TX_DEPOSIT |
-| Agent pays merchant 2 XLM | TX_PAY1 |
-| Agent pays merchant 3 XLM | TX_PAY2 |
-| Owner pause | TX_PAUSE |
-| Owner unpause + agent pays 1 XLM | TX_PAY3 |
+Testnet identities used by the project (funded via friendbot):
 
-Rejected attempts (over-limit, unlisted merchant, while paused) are shown
-live by the demo script below — simulation surfaces the contract error and
-no funds move.
+- **Owner:** `GDP7SCFYMLG6WHF5P3HVUSU3MJRDBDQ5COIFKAPRQ6K63UJFUAXKJSF2`
+- **Agent:** `GBTUPTGVKHEWIGIF4LAGIRRM2OQBEWFVZW5HJTDS2AH34K7ZK7Q2QD3A`
+- **Merchant:** `GDGYUCSL6OJZFOS5EVAGG6K6SXLI2COJCCNNC3XZYN23CW4JMRLWXTF3`
 
 ## Run it yourself (< 5 minutes)
 

@@ -24,6 +24,7 @@ import {
   Asset,
   Address,
   nativeToScVal,
+  scValToNative,
   Operation,
 } from "@stellar/stellar-sdk";
 
@@ -110,7 +111,7 @@ async function main() {
   console.log("\n2. Deploy OrbitGuard");
   const wasm = readFileSync(WASM_PATH);
   const upload = await submit(owner, Operation.uploadContractWasm({ wasm }), "upload wasm");
-  const wasmHash = upload.result.returnValue.bytes();
+  const wasmHash = scValToNative(upload.result.returnValue);
   const create = await submit(
     owner,
     Operation.createCustomContract({
@@ -120,7 +121,7 @@ async function main() {
     }),
     "create contract",
   );
-  const contractId = Address.fromScVal(create.result.returnValue).toString();
+  const contractId = scValToNative(create.result.returnValue).toString();
   console.log(`  contract ID: ${contractId}`);
   console.log(`  https://stellar.expert/explorer/testnet/contract/${contractId}`);
   const contract = new Contract(contractId);

@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "description": "OrbitGuard \u2014 spending-limit vault for AI agents on Stellar (Soroban)",
+  "license": "MIT",
+  "name": "orbitguard-stellar",
+  "private": true,
+  "scripts": {
+    "demo": "node scripts/demo.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

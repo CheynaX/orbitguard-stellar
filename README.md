@@ -52,19 +52,31 @@ anyone.
 
 ## Live on Stellar testnet
 
-The contract WASM is uploaded on Stellar testnet
-([upload transaction](https://stellar.expert/explorer/testnet/tx/94ca2cf7347e8f99d6abb1802b8433332e5073677ab75d538b36c3124f50b5b3),
-WASM sha256 `2584f6e8bd7f32c0f14069c0d17aee535247bc1dc02d01c860c53cc4809d1e7d`).
-The demo below deploys a fresh instance and runs the full scenario —
-including the rejected drain attempts — in one command, printing explorer
-links for every transaction. A long-lived demo instance with its contract ID
-and transaction table will be pinned here during the submission period.
-
-Testnet identities used by the project (funded via friendbot):
-
+- **Contract ID:** `CAAFVRHALNBTNHH22AKYXXNVCAITSWCC4HSF6U3HQRBBPPRD7FNZ4LAE`
+  ([explorer](https://stellar.expert/explorer/testnet/contract/CAAFVRHALNBTNHH22AKYXXNVCAITSWCC4HSF6U3HQRBBPPRD7FNZ4LAE))
 - **Owner:** `GDP7SCFYMLG6WHF5P3HVUSU3MJRDBDQ5COIFKAPRQ6K63UJFUAXKJSF2`
 - **Agent:** `GBTUPTGVKHEWIGIF4LAGIRRM2OQBEWFVZW5HJTDS2AH34K7ZK7Q2QD3A`
 - **Merchant:** `GDGYUCSL6OJZFOS5EVAGG6K6SXLI2COJCCNNC3XZYN23CW4JMRLWXTF3`
+- **WASM sha256:** `2584f6e8bd7f32c0f14069c0d17aee535247bc1dc02d01c860c53cc4809d1e7d`
+
+| Action | Transaction |
+| --- | --- |
+| Upload WASM | [94ca2cf734…](https://stellar.expert/explorer/testnet/tx/94ca2cf7347e8f99d6abb1802b8433332e5073677ab75d538b36c3124f50b5b3) |
+| Deploy contract | [7303d06fb5…](https://stellar.expert/explorer/testnet/tx/7303d06fb5ba6c3f8ad5589834effb56ed318b90ce7a49c5db3f6b1fc7b35587) |
+| Init (per-tx 5 XLM, daily 12 XLM) | [41394d6c86…](https://stellar.expert/explorer/testnet/tx/41394d6c868b69d841d7f4b8af4d33ce9e0668d53fa1d04d5411bdb4cdf93bcf) |
+| Allowlist merchant | [6ae8a0b0c2…](https://stellar.expert/explorer/testnet/tx/6ae8a0b0c2f4eb4cb0b37cd8dc4316725b3eeed39fc9959ab309918724021de0) |
+| Deposit 100 XLM | [a88fcfe2b5…](https://stellar.expert/explorer/testnet/tx/a88fcfe2b5ef08b6cdaacf357cb2ca852317c507ad5211ec5c1b5a7bfc9c5e21) |
+| Agent pays merchant 2 XLM | [5a96e71627…](https://stellar.expert/explorer/testnet/tx/5a96e7162747c2f39050d98c295849e2fda893346beeb2ce2a1d86f980a32af5) |
+| Agent pays merchant 3 XLM | [7b57637f83…](https://stellar.expert/explorer/testnet/tx/7b57637f832902f73087378ea0a8f40d760561347f2008d9d6ecbaf22942f5cb) |
+| Owner pause | [2570c4d08a…](https://stellar.expert/explorer/testnet/tx/2570c4d08ae9c0915bf3b0b82cf947a2d565e215b6d2df9cd4c49c1bada54c38) |
+| Owner unpause | [33ea27d170…](https://stellar.expert/explorer/testnet/tx/33ea27d1705acb15338c142aa1b0e4929dbe4dadec5b957f06fded9053ae291e) |
+| Agent pays 1 XLM after unpause | [1d8d2efab9…](https://stellar.expert/explorer/testnet/tx/1d8d2efab9719e21e256c7fa3106e1fa6df96a1d6eb5e51c7dc298b6379db666) |
+
+Rejected attempts against this instance (simulation surfaces the contract
+error, no funds move): pay 500 XLM → `PerTxLimitExceeded` (#7); pay a
+non-allowlisted stranger → `MerchantNotAllowed` (#6); pay while paused →
+`Paused` (#5). After the sequence above: spent today 6 XLM, vault balance
+94 XLM. The demo below reproduces all of this from scratch in one command.
 
 ## Run it yourself (< 5 minutes)
 

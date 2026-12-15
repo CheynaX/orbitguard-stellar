@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitGuard — live vault dashboard (Stellar testnet)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 860px; padding: 0 1rem; background:#0b1020; color:#e6e9f5; }
+  a { color:#8ab4ff; } code { background:#1a2140; padding:.1em .35em; border-radius:4px; word-break:break-all; }
+  .card { background:#121836; border:1px solid #26306b; border-radius:12px; padding:1rem 1.25rem; margin:1rem 0; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  td, th { text-align:left; padding:.45rem .5rem; border-bottom:1px solid #26306b; }
+  .muted { color:#9aa3c7; } .ok { color:#7ee2a0; }
+</style>
+</head>
+<body>
+<h1>🛡️ OrbitGuard — live vault dashboard</h1>
+<p><strong>x402 lets agents pay. OrbitGuard makes sure they can't drain you.</strong></p>
+<p class="muted">Read-only view of the demo vault on Stellar testnet. No wallet connect, no keys —
+this page only reads public RPC events. Source: <a href="https://github.com/CheynaX/orbitguard-stellar">github.com/CheynaX/orbitguard-stellar</a></p>
+
+<div class="card">
+  <h2>Vault</h2>
+  <p>Contract: <code id="contract"></code>
+     (<a id="explorer" target="_blank" rel="noopener">explorer</a>)</p>
+  <p>Policy (set at init): per-transaction limit <strong>5 XLM</strong> · daily limit <strong>12 XLM</strong> ·
+     merchant allowlist enforced · owner can pause / revoke / withdraw any time.</p>
+  <p class="muted" id="status">Loading live events from Soroban RPC…</p>
+</div>
+
+<div class="card">
+  <h2>Recent on-chain events</h2>
+  <table><thead><tr><th>Event</th><th>Ledger</th><th>Transaction</th></tr></thead>
+  <tbody id="events"><tr><td colspan="3" class="muted">…</td></tr></tbody></table>
+</div>
+
+<script>
+const CONTRACT = "CAAFVRHALNBTNHH22AKYXXNVCAITSWCC4HSF6U3HQRBBPPRD7FNZ4LAE";
+const RPC = "https://soroban-testnet.stellar.org";
+document.getElementById("contract").textContent = CONTRACT;
+document.getElementById("explorer").href =
+  "https://stellar.expert/explorer/testnet/contract/" + CONTRACT;
+
+async function rpc(method, params) {
+  const res = await fetch(RPC, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+  const body = await res.json();
+  if (body.error) throw new Error(body.error.message || JSON.stringify(body.error));
+  return body.result;
+}
+
+// Event topics are base64 ScVal XDR; the first topic is a symbol whose ASCII
+// name is visible in the decoded bytes.
+function topicName(b64) {
+  try {
+    const bytes = atob(b64);
+    const printable = bytes.replace(/[^\x20-\x7e]/g, " ").trim().split(/\s+/);
+    return printable.sort((a, b) => b.length - a.length)[0] || "event";
+  } catch { return "event"; }
+}
+
+(async () => {
+  const status = document.getElementById("status");
+  try {
+    const health = await rpc("getHealth", {});
+    const startLedger = Math.max(health.oldestLedger, health.latestLedger - 100000);
+    const { events } = await rpc("getEvents", {
+      startLedger,
+      filters: [{ type: "contract", contractIds: [CONTRACT] }],
+      pagination: { limit: 50 },
+    });
+    status.innerHTML = `<span class="ok">● Live</span> — latest ledger ${health.latestLedger}, ${events.length} vault events in the retention window.`;
+    const tbody = document.getElementById("events");
+    tbody.innerHTML = events.length ? "" : '<tr><td colspan="3" class="muted">No events in window.</td></tr>';
+    for (const ev of [...events].reverse()) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${topicName(ev.topic?.[0] ?? "")}</td><td>${ev.ledger}</td>
+        <td><a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/${ev.txHash}">${ev.txHash.slice(0, 12)}…</a></td>`;
+      tbody.appendChild(tr);
+    }
+  } catch (err) {
+    status.textContent = "Could not reach Soroban RPC right now: " + err.message;
+  }
+})();
+</script>
+</body>
+</html>

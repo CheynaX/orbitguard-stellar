@@ -71,6 +71,7 @@ anyone.
 | Owner pause | [2570c4d08a…](https://stellar.expert/explorer/testnet/tx/2570c4d08ae9c0915bf3b0b82cf947a2d565e215b6d2df9cd4c49c1bada54c38) |
 | Owner unpause | [33ea27d170…](https://stellar.expert/explorer/testnet/tx/33ea27d1705acb15338c142aa1b0e4929dbe4dadec5b957f06fded9053ae291e) |
 | Agent pays 1 XLM after unpause | [1d8d2efab9…](https://stellar.expert/explorer/testnet/tx/1d8d2efab9719e21e256c7fa3106e1fa6df96a1d6eb5e51c7dc298b6379db666) |
+| Agent buys an API call via HTTP 402 example (1 XLM) | `8c5363c9…` (see Examples below) |
 
 Rejected attempts against this instance (simulation surfaces the contract
 error, no funds move): pay 500 XLM → `PerTxLimitExceeded` (#7); pay a
@@ -113,16 +114,72 @@ everything on testnet and prints explorer links for each transaction.
 | `withdraw(to, amount)` | owner | Take funds back any time |
 | `get_config()` / `get_spent_today()` / `get_remaining_today()` / `is_merchant(m)` / `balance()` | anyone | Views |
 
+## Examples
+
+All examples talk to the live testnet vault above by default (override with
+`ORBITGUARD_CONTRACT_ID` / `ORBITGUARD_MERCHANT` / `SOROBAN_RPC_URL`). The
+agent secret is read from `ORBITGUARD_AGENT_SECRET` — use a testnet keypair;
+`npm run demo` creates a fresh vault + agent you can reuse.
+
+### HTTP 402 pay-per-call API (`examples/api402/`)
+
+An API that charges per call, x402-style, but the agent pays **through
+OrbitGuard** — so the owner's limits and allowlist bound every purchase:
+
+```sh
+npm install
+node examples/api402/server.mjs          # terminal 1: GET /data -> 402 quote
+ORBITGUARD_AGENT_SECRET=S... node examples/api402/client.mjs   # terminal 2
+```
+
+The client checks the vault budget, pays the quote memo through the vault,
+posts the tx hash, and the server verifies it on Horizon before unlocking
+the data (each memo redeems exactly once). Verified live against the vault
+above: the agent bought a call for 1 XLM (tx `8c5363c9…`) and stayed inside
+its daily budget.
+
+### MCP server (`examples/mcp/`)
+
+A zero-dependency MCP (Model Context Protocol) server over stdio, so
+Claude Code / Cursor-style agents can check their budget and spend through
+the vault as tools:
+
+```json
+{
+  "mcpServers": {
+    "orbitguard": {
+      "command": "node",
+      "args": ["examples/mcp/server.mjs"],
+      "env": { "ORBITGUARD_AGENT_SECRET": "S..." }
+    }
+  }
+}
+```
+
+Tools: `get_budget` (limits, spent/remaining today, balance, paused) and
+`pay` (amount + optional merchant/memo). Out-of-policy payments come back
+as tool errors with the contract error code — the agent literally cannot
+overspend, even if its prompt is hijacked.
+
+### Live dashboard (`docs/index.html`)
+
+A read-only static page that reads the vault's public RPC events — no
+wallet connect, no keys. Serve it locally or via GitHub Pages:
+
+```sh
+python3 -m http.server --directory docs
+```
+
 ## What's done vs roadmap
 
 **Done (this submission):** Soroban contract with all guardrails above,
 unit tests covering every rejection path, testnet deployment with real
-transactions, one-command demo including a prompt-injection attack scenario.
+transactions, one-command demo including a prompt-injection attack
+scenario, HTTP 402 pay-per-call example verified live, MCP server
+(`get_budget` / `pay`), read-only live dashboard over RPC events.
 
-**Roadmap:** MCP server (`get_budget` / `pay` tools) so Claude/Cursor-style
-agents can spend through the vault; an HTTP 402 pay-per-call example API;
-multi-token vaults and per-merchant limits; a read-only dashboard over RPC
-events; mainnet deployment after audit.
+**Roadmap:** multi-token vaults and per-merchant limits; recurring
+allowances and multi-agent policies; mainnet deployment after audit.
 
 ## Disclosure & license
 

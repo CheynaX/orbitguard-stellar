@@ -8,6 +8,10 @@ empty the wallet. OrbitGuard is a Soroban vault that sits between the agent
 and the money: the owner deposits XLM and sets the rules on-chain, and the
 agent can only spend inside them.
 
+**▶ [Video demo (86 seconds)](https://youtu.be/eygB1iOW3cg)** ·
+**[Live dashboard](https://cheynax.github.io/orbitguard-stellar/)** ·
+**[Contract on testnet explorer](https://stellar.expert/explorer/testnet/contract/CAAFVRHALNBTNHH22AKYXXNVCAITSWCC4HSF6U3HQRBBPPRD7FNZ4LAE)**
+
 ## How it works
 
 ```
@@ -76,10 +80,11 @@ anyone.
 Rejected attempts against this instance (simulation surfaces the contract
 error, no funds move): pay 500 XLM → `PerTxLimitExceeded` (#7); pay a
 non-allowlisted stranger → `MerchantNotAllowed` (#6); pay while paused →
-`Paused` (#5). After the sequence above: spent today 6 XLM, vault balance
-94 XLM. The demo below reproduces all of this from scratch in one command.
+`Paused` (#5). That sequence (15 Dec 2026) spent 6 XLM and left the vault
+at 94 XLM; the HTTP 402 example below then spent 1 XLM more. The demo below
+reproduces all of this from scratch in one command.
 
-## Run it yourself (< 5 minutes)
+## Run it yourself
 
 Prerequisites: Rust + `wasm32v1-none` target, [Stellar CLI](https://developers.stellar.org/docs/tools/cli),
 Node 20+.
@@ -99,6 +104,8 @@ npm run demo
 
 The demo needs no pre-funded account and no configuration — it creates
 everything on testnet and prints explorer links for each transaction.
+First run compiles the contract, so allow roughly 5–10 minutes depending
+on your machine; later runs are much faster.
 
 ### Contract interface
 
@@ -164,7 +171,8 @@ overspend, even if its prompt is hijacked.
 ### Live dashboard (`docs/index.html`)
 
 A read-only static page that reads the vault's public RPC events — no
-wallet connect, no keys. Serve it locally or via GitHub Pages:
+wallet connect, no keys. Live at
+<https://cheynax.github.io/orbitguard-stellar/>, or serve it locally:
 
 ```sh
 python3 -m http.server --directory docs

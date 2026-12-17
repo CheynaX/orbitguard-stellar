@@ -50,7 +50,12 @@ stellar contract invoke \
   -- hello --to world
 ```
 
-The sample `hello_world` contract exposes `hello(to: String) -> Vec<String>`. Replace that with your own functions; `stellar contract invoke --id <id> -- -h` prints the generated CLI for the deployed contract.
+The `orbit-guard` contract exposes `init`, `deposit`, `pay`, `set_limits`,
+`allow_merchant`/`remove_merchant`, `pause`/`unpause`, `revoke_agent`/`set_agent`,
+`withdraw`, and the views `get_config`, `get_spent_today`,
+`get_remaining_today`, `is_merchant`, `balance` (see README for the full
+interface). `stellar contract invoke --id <id> -- -h` prints the generated
+CLI for the deployed contract.
 
 ## Further reading
 

@@ -12,6 +12,18 @@ agent can only spend inside them.
 **[Live dashboard](https://cheynax.github.io/orbitguard-stellar/)** ·
 **[Contract on testnet explorer](https://stellar.expert/explorer/testnet/contract/CAAFVRHALNBTNHH22AKYXXNVCAITSWCC4HSF6U3HQRBBPPRD7FNZ4LAE)**
 
+> **Proof at a glance (all live on Stellar testnet):**
+> contract `CAAFVRHA…Z4LAE` deployed and funded with 100 XLM ·
+> agent pays allowlisted merchant 2 XLM
+> ([tx 5a96e716…](https://stellar.expert/explorer/testnet/tx/5a96e7162747c2f39050d98c295849e2fda893346beeb2ce2a1d86f980a32af5)) ·
+> agent buys an HTTP 402 API call through the vault
+> ([tx 8c5363c9…](https://stellar.expert/explorer/testnet/tx/8c5363c90cf132b88fac528377fe1406aa8e6eae6ad8b1912653f228376d1daf)) ·
+> over-limit / stranger / paused payments rejected by the contract
+> (errors #7 / #6 / #5, no funds move) ·
+> 16/16 unit tests cover every rejection path (`cargo test`) ·
+> full scenario from a clean clone in one command (`npm install && npm run demo`) ·
+> MCP `get_budget`/`pay` tools + HTTP 402 example + read-only dashboard included below.
+
 ## How it works
 
 ```
@@ -75,7 +87,7 @@ anyone.
 | Owner pause | [2570c4d08a…](https://stellar.expert/explorer/testnet/tx/2570c4d08ae9c0915bf3b0b82cf947a2d565e215b6d2df9cd4c49c1bada54c38) |
 | Owner unpause | [33ea27d170…](https://stellar.expert/explorer/testnet/tx/33ea27d1705acb15338c142aa1b0e4929dbe4dadec5b957f06fded9053ae291e) |
 | Agent pays 1 XLM after unpause | [1d8d2efab9…](https://stellar.expert/explorer/testnet/tx/1d8d2efab9719e21e256c7fa3106e1fa6df96a1d6eb5e51c7dc298b6379db666) |
-| Agent buys an API call via HTTP 402 example (1 XLM) | `8c5363c9…` (see Examples below) |
+| Agent buys an API call via HTTP 402 example (1 XLM) | [8c5363c90c…](https://stellar.expert/explorer/testnet/tx/8c5363c90cf132b88fac528377fe1406aa8e6eae6ad8b1912653f228376d1daf) |
 
 Rejected attempts against this instance (simulation surfaces the contract
 error, no funds move): pay 500 XLM → `PerTxLimitExceeded` (#7); pay a
@@ -142,8 +154,9 @@ ORBITGUARD_AGENT_SECRET=S... node examples/api402/client.mjs   # terminal 2
 The client checks the vault budget, pays the quote memo through the vault,
 posts the tx hash, and the server verifies it on Horizon before unlocking
 the data (each memo redeems exactly once). Verified live against the vault
-above: the agent bought a call for 1 XLM (tx `8c5363c9…`) and stayed inside
-its daily budget.
+above: the agent bought a call for 1 XLM
+([tx 8c5363c90c…](https://stellar.expert/explorer/testnet/tx/8c5363c90cf132b88fac528377fe1406aa8e6eae6ad8b1912653f228376d1daf))
+and stayed inside its daily budget.
 
 ### MCP server (`examples/mcp/`)
 

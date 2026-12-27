@@ -2,6 +2,8 @@
 
 **x402 lets agents pay. OrbitGuard makes sure they can't drain you.**
 
+Built solo by **Bos Bao (BosBa0)** from Kediri, Indonesia, for Stellar Hacks. **Try it in 1 minute:** open the live dashboard below to see the vault rules on testnet, then watch the 86-second video of an agent payment being allowed inside the limit and rejected outside it.
+
 AI agents increasingly pay for APIs and services on their own — but handing an
 agent a funded private key means one prompt injection or one buggy loop can
 empty the wallet. OrbitGuard is a Soroban vault that sits between the agent
@@ -207,3 +209,15 @@ allowances and multi-agent policies; mainnet deployment after audit.
 Built solo for Stellar Hacks: Full Orbit (Dec 2026) with AI assistance
 (Muse), as permitted by the hackathon rules; all code was written during
 the submission period. MIT license.
+
+---
+
+**More from Bos Bao (BosBa0)** — indie builder from Kediri, Indonesia:
+[GitHub profile](https://github.com/CheynaX) ·
+[SignBridge Clinic](https://github.com/CheynaX/signbridge-clinic) ·
+[SIAGA](https://github.com/CheynaX/siaga-agentic-web) ·
+[OrbitGuard](https://github.com/CheynaX/orbitguard-stellar) ·
+[Sweep or Sleep](https://github.com/CheynaX/sweep-or-sleep) ·
+[Firecrawl Early Radar](https://github.com/CheynaX/firecrawl-early-radar) ·
+[SafeSwap Check](https://github.com/CheynaX/safeswap-check) ·
+[dev.to @bosba0](https://dev.to/bosba0)
